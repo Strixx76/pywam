@@ -204,6 +204,18 @@ SPEAKER_MODELS: dict[str, dict[str, Any]] = {
             "TV SoundConnect",
         ],
     },
+    "HW-K850": {
+        "name": "Sound+ Premium Soundbar K850",
+        "sources": [
+            "Bluetooth",
+            "Wi-Fi",
+            "AUX",
+            "HDMI 1",
+            "HDMI 2",
+            "Optical",
+            "TV SoundConnect",
+        ],
+    },
     "HW-K950": {
         "name": "Cinematic Soundbar K9",
         "sources": [
@@ -388,6 +400,29 @@ SPEAKER_MODELS: dict[str, dict[str, Any]] = {
         "sources": ["Bluetooth", "Wi-Fi", "HDMI", "Optical", "TV SoundConnect"],
     },
 }
+
+
+def model_from_software_version(version: str | None) -> str | None:
+    """Guess the model from the firmware version string.
+
+    Some speakers (e.g. HW-K850) return an empty 'spkmodelname' in
+    'GetMainInfo', but their firmware version starts with the model,
+    e.g. 'HW-K850WWB-3117.3'.
+
+    Arguments:
+        version:
+            Software version reported by the speaker.
+
+    Returns:
+        Known model name, or None if no known model matches.
+    """
+    if not version:
+        return None
+    version = version.upper()
+    for model in sorted(SPEAKER_MODELS, key=len, reverse=True):
+        if version.startswith(model):
+            return model
+    return None
 
 
 def get_device_info(device: str | None = None) -> DeviceInfo:
