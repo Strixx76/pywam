@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from pywam.attributes import WamAttributes
 from pywam.client import WamClient
-from pywam.device import WamDevice, get_device_info
+from pywam.device import WamDevice, get_device_info, model_from_software_version
 from pywam.events import WamEvents
 from pywam.lib import api_call, validate
 from pywam.lib.const import (
@@ -431,7 +431,10 @@ class Speaker:
         await self.update_speaker_settings()
 
         # Store speaker model specifics
-        self.device.update_model(self.attribute._spkmodelname)
+        self.device.update_model(
+            self.attribute._spkmodelname
+            or model_from_software_version(self.attribute._displayversion)
+        )
 
     async def update_speaker_info(self) -> None:
         """Update speaker info."""
